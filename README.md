@@ -5,7 +5,7 @@
 # ToxBind: De novo antivenom minibinders using BindCraft
 
 <div align="center">
-  <img src="https://github.com/hemeai/ToxBind/blob/main/others/images/ToxBind.png?raw=true" width="100%"  alt="ToxBind Cover Image" />
+  <img src="https://github.com/hemeai/ToxBind/blob/main/others/images/toxbind-social-preview.png?raw=true" width="100%" alt="ToxBind: AI-designed minibinders against snake-venom toxins" />
 </div>
 
 
