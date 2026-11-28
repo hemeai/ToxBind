@@ -12,25 +12,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Set up Miniconda
-        uses: conda-incubator/setup-miniconda@v2
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v6
         with:
           python-version: ${{ matrix.python-version }}
-          activate-environment: true
-          auto-activate-base: false
-          use-only-tar-bz2: true # important for caching
+          enable-cache: true
 
-      - name: Cache Conda packages
-        uses: actions/cache@v4
-        with:
-          path: ~/.conda/pkgs # default package cache path
-          key: conda-pkgs-${{ runner.os }}-${{ matrix.python-version }}-${{ hashFiles('environment.yml') }}
-          restore-keys: |
-            conda-pkgs-${{ runner.os }}-${{ matrix.python-version }}-
-
-      - name: Install dependencies from environment.yml
-        run: conda env update --file ./scripts/environment.yml --name base
+      - name: Install dependencies
+        run: uv sync --locked
 
       - name: Run pylint
         run: |
-          pylint $(git ls-files '*.py') --output=lint.txt || true
+          uv run pylint $(git ls-files '*.py') --output=lint.txt || true

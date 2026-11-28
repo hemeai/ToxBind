@@ -1,0 +1,23 @@
+[project]
+name = "toxbind"
+version = "0.1.0"
+description = "De novo antivenom minibinders using BindCraft"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.11"
+dependencies = [
+    "biopython",
+    "boto3",
+    "dnachisel",
+    "modal",
+    "numpy",
+    "pandas",
+]
+
+[dependency-groups]
+dev = [
+    "pylint",
+]
+
+[tool.uv]
+package = false
