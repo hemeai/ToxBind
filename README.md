@@ -2,16 +2,33 @@
 <!-- markdownlint-disable html -->
 <!-- markdownlint-disable no-duplicate-header -->
 
-# ToxBind: De novo antivenom minibinders using BindCraft
+# ToxBind
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 <div align="center">
-  <img src="https://github.com/hemeai/ToxBind/blob/main/others/images/toxbind-social-preview.png?raw=true" width="100%" alt="ToxBind: AI-designed minibinders against snake-venom toxins" />
+  <img src="others/images/toxbind-social-preview.png" width="100%" alt="ToxBind: AI-designed minibinders against snake-venom toxins" />
 </div>
 
 
-[WHITEPAPER(in progress)](https://docs.google.com/document/d/1gO4FYNDefuyx39bvFiInxaknKqED3AVyIE0ywXoF9bY/edit?usp=sharing)
+ToxBind is a research project on snakebite antivenoms. The original BindCraft results are computational predictions. **This repository reports no experimental validation of ToxBind candidates.**
+
+## Research review
+
+Start with [Snakebite antivenom evidence in India](reports/Snakebite%20antivenom%20evidence%20in%20India.md). The review asks how much the published evidence tells us about outcomes for people bitten in India.
+
+| Resource | Contents |
+| --- | --- |
+| [Evidence guide](reports/evidence/README.md) | [Filterable workbook](reports/evidence/outcomes.xlsx) and [CSV](reports/evidence/outcomes.csv) comparing outcomes, populations and limitations |
+| [Paper library](papers/README.md) | Local PDFs, publisher links and limits of each study |
+| [Reference tables](papers/tables/) | Four historical CSVs with unverified provenance |
+| [Research notes](research_notes/Snakebite%20antivenom%20evidence%20in%20India/) | [Burden and access](research_notes/Snakebite%20antivenom%20evidence%20in%20India/burden.md), [preclinical evidence](research_notes/Snakebite%20antivenom%20evidence%20in%20India/translation.md) and [clinical outcomes](research_notes/Snakebite%20antivenom%20evidence%20in%20India/outcomes.md) |
+| [Appraisal form](research_notes/appraisal.md) | A reusable record for new papers |
+| [Whitepaper draft](https://docs.google.com/document/d/1gO4FYNDefuyx39bvFiInxaknKqED3AVyIE0ywXoF9bY/edit?usp=sharing) | Earlier work in progress |
+
+## Project history
+
+The first phase used BindCraft. Mosaic and BindCraft2 are proposed tools for a future phase, with Modal and Vast.ai under consideration for compute. This review adds no new sequence alignments, generated candidates or cloud runs.
 
 ## Table of Contents
 
@@ -25,13 +42,13 @@
 
 ## 1. Introduction
 
-This is a repository for the snake venom binder project using BindCraft. The project is based on the paper "De novo designed proteins neutralize lethal snake venom toxins[^1]" at [Baker lab](https://www.bakerlab.org/) (Awesome work). The paper describes the design of de novo anti-venoms that can neutralize different kinds of snake venom toxins. The approach varies in the methods for generating the binder. The paper used the RFDiffusion-based method. Here, we are using BindCraft, as it can create high-quality binders without using a lot of sampling. It has become my favorite method of choice for binder design.
+The original project was inspired by Vázquez Torres et al.[^1] Their paper reports laboratory and animal evidence for the authors’ own designs. It does not establish clinical benefit in humans or validate the predictions in this repository.
 
 [^1]: Vázquez Torres, S., Benard Valle, M., Mackessy, S.P. et al. De-novo designed proteins neutralize lethal snake venom toxins. Nature 639, 225–231 (2025). https://doi.org/10.1038/s41586-024-08393-x
 
-**Abstract from Vázquez Torres et al. (2025):**
+### Earlier project notes
 
-> Snakebite envenoming remains a devastating and neglected tropical disease, claiming over 100,000 lives annually and causing severe complications and long-lasting disabilities for many more. Three-finger toxins (3FTx) are highly toxic components of elapid snake venoms that can cause diverse pathologies, including severe tissue damage3 and inhibition of nicotinic acetylcholine receptors, resulting in life-threatening neurotoxicity4. At present, the only available treatments for snakebites consist of polyclonal antibodies derived from the plasma of immunized animals, which have high cost and limited efficacy against 3FTxs. Here, we used deep learning methods to de novo design proteins to bind short-chain and long-chain α-neurotoxins and cytotoxins from the 3FTx family. With limited experimental screening, we obtained protein designs with remarkable thermal stability, high binding affinity, and near-atomic-level agreement with the computational models. The designed proteins effectively neutralized all three 3FTx subfamilies in vitro and protected mice from a lethal neurotoxin challenge. Such potent, stable, and readily manufacturable toxin-neutralizing proteins could provide the basis for safer, cost-effective, and widely accessible next-generation antivenom therapeutics. Beyond snakebite, our results highlight how computational design could help democratize therapeutic discovery, particularly in resource-limited settings, by substantially reducing costs and resource requirements for the development of therapies for neglected tropical diseases.
+The following notes document the reasoning used in the original project. Treat design assumptions as hypotheses. In particular, sequence similarity alone cannot establish protection across different snakebites.
 
 The paper targets three types of toxin:
 
@@ -60,7 +77,11 @@ Please download them from:
 
 ## 3. Indian Context
 
-> **Note:** This section is a planned write-up and is not yet drafted.
+[Suraweera et al.](https://doi.org/10.7554/eLife.54076) estimated an average of about 58,000 snakebite deaths per year in India over **2000–2019**. That figure describes a historical period. A [study published in 2025](https://doi.org/10.1038/s41467-025-64849-2) recorded 195 deaths in 25 selected districts, including 84 outside hospital. The different populations and methods prevent a direct comparison of national trends.
+
+The [India review](reports/Snakebite%20antivenom%20evidence%20in%20India.md) explains why hospital studies alone miss part of the burden and how to interpret clinical outcomes alongside preclinical findings.
+
+Sections 4–7 retain the original project notes and commands for historical context. They were not revalidated for this review.
 
 ## 4. Target Toxins and Proteins
 
@@ -73,26 +94,13 @@ We have the following targets:
 | [7Z14](https://www.rcsb.org/structure/7Z14) | Short-chain neurotoxin | Short-chain α-neurotoxin |
 | [5NQ4](https://www.rcsb.org/structure/5NQ4) | S-type cobra cytotoxin | Cytotoxin |
 
-Overall, all targets can be classified into two categories: cytotoxins and neurotoxins. There are two types of neurotoxins: short-chain and long-chain. For the binder to be effective, it must neutralize all types of toxins present in the snake venom simultaneously. It is important to understand the conserved structural parts, i.e., regions with no mutations in amino acids.
+The table records the scope of the original computational work. It does not establish coverage of snakebite cases in India.
 
-Let's try to understand the target structure better – what makes it unique and the importance of conserved amino acids for its function. I attempted secondary structure analysis using Biopython.
+### Interpreting conservation
 
-To create an effective binder, we should focus on three key areas:
+Sequence conservation describes similarity among the proteins compared. Structural conservation describes similarity in their three-dimensional arrangements. Neither establishes that one intervention will neutralize multiple samples or improve patient outcomes. The [evidence guide](reports/evidence/README.md) explains these distinctions using published examples.
 
-1. Conserved structural parts – Ensuring a single binder can neutralize diverse types of toxins.
-2. Likable amino acids – Better binding affinity leads to higher potency, allowing for a lower dose.
-3. Accessibility of structural parts – Even if certain parts are high affinity/likable amino acids in the target structure, they may be buried inside, making them harder to access.
-
-Let's explain each in detail:
-
-1. Conserved structural parts:
-   _To be written._
-
-2. Likable amino acids:
-   Amino acids that are hydrophobic in nature tend to be more favorable for binding sites. Therefore, we can focus on non-polar amino acids.
-
-3. Accessibility of structural parts:
-   Using BioPython, we can analyze the [protein structure](./functions/7z14_secondary_structure_information.csv) and determine which secondary structure types are present, and which sequence belongs to which type of structure. Along with that, we can calculate the accessibility score: a higher score means the residue is more exposed on the outside and faces less steric hindrance from adjacent residues, and vice versa.
+The earlier [secondary structure analysis](./functions/7z14_secondary_structure_information.csv) is descriptive. Its annotations do not establish binding affinity, effective dose or clinical protection.
 
 For how a short-chain α-neurotoxin actually engages its receptor, the cryo-EM study by Nys et al. is a useful reference.[^3]
 
